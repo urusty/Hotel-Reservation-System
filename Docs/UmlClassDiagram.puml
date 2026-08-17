@@ -1,0 +1,181 @@
+@startuml HotelReservationSystem_ClassDiagram
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam packageStyle rectangle
+skinparam linetype ortho
+left to right direction
+
+title Hotel Reservation System - UML Class Diagram
+
+package "Models" #E8F4F8 {
+  class Customer {
+    +Id : int
+    +FullName : string
+    +Phone : string
+    +Email : string
+    +PaymentInfo : string
+  }
+
+  class Room {
+    +Id : int
+    +RoomNumber : string
+    +RoomType : string
+    +PricePerNight : decimal
+    +Floor : int
+    +Status : string
+    +Beds : int
+  }
+
+  class Booking {
+    +Id : int
+    +CustomerId : int
+    +RoomId : int
+    +DateFrom : DateTime
+    +DateTo : DateTime
+  }
+
+  class User {
+    +Id : int
+    +Username : string
+    +Password : string
+    +Role : string
+    +MustChangePassword : bool
+  }
+
+  class BookingDetail {
+    +Id : int
+    +CustomerName : string
+    +RoomNumber : string
+    +DateFrom : DateTime
+    +DateTo : DateTime
+  }
+}
+
+Customer "1" <-- "0..*" Booking : booked by
+Room "1" <-- "0..*" Booking : reserved in
+
+package "Services" #F5F0E8 {
+  class CustomerService {
+    -repository : ICustomerRepository
+    +AddCustomer()
+    +UpdateCustomer()
+    +GetAllCustomers()
+    +Search()
+    +DeleteCustomer()
+  }
+
+  class RoomService {
+    -repository : IRoomRepository
+    +AddRoom()
+    +UpdateRoom()
+    +GetAllRooms()
+    +GetRoomsAvailableForDates()
+    +DeleteRoom()
+  }
+
+  class BookingService {
+    -bookingRepository : IBookingRepository
+    -roomRepository : IRoomRepository
+    +IsRoomAvailable()
+    +AddBooking()
+    +CancelBooking()
+    +GetAllBookingDetails()
+  }
+
+  class AuthService {
+    -userRepository : IUserRepository
+    +Login()
+  }
+
+  class UserService {
+    -repository : IUserRepository
+    +AddUser()
+    +ChangePassword()
+    +ResetPassword()
+    +DeleteUser()
+  }
+
+  class ReportService {
+    -bookingRepository : IBookingRepository
+    -roomRepository : IRoomRepository
+    +GetTodayCheckIns()
+    +GetOccupancyGrid()
+    +GetRevenueReport()
+  }
+
+  class SmtpEmailService {
+    +SendBookingConfirmationAsync()
+  }
+}
+
+package "Repositories" #EEF2EE {
+  interface ICustomerRepository {
+    +Add()
+    +Update()
+    +GetById()
+    +GetAll()
+    +Search()
+    +Delete()
+  }
+
+  interface IRoomRepository {
+    +Add()
+    +Update()
+    +GetById()
+    +GetAll()
+    +UpdateStatus()
+    +Delete()
+  }
+
+  interface IBookingRepository {
+    +InsertBooking()
+    +CountOverlappingBookings()
+    +GetAllDetails()
+    +DeleteBooking()
+  }
+
+  interface IUserRepository {
+    +GetByUsername()
+    +Add()
+    +UpdatePassword()
+    +Delete()
+  }
+
+  class SqlCustomerRepository
+  class SqlRoomRepository
+  class SqlBookingRepository
+  class SqlUserRepository
+  class SqlRepositoryBase
+
+  ICustomerRepository <|.. SqlCustomerRepository
+  IRoomRepository <|.. SqlRoomRepository
+  IBookingRepository <|.. SqlBookingRepository
+  IUserRepository <|.. SqlUserRepository
+  SqlRepositoryBase <|-- SqlCustomerRepository
+  SqlRepositoryBase <|-- SqlRoomRepository
+  SqlRepositoryBase <|-- SqlBookingRepository
+  SqlRepositoryBase <|-- SqlUserRepository
+}
+
+CustomerService --> ICustomerRepository : uses
+RoomService --> IRoomRepository : uses
+BookingService --> IBookingRepository : uses
+BookingService --> IRoomRepository : uses
+AuthService --> IUserRepository : uses
+UserService --> IUserRepository : uses
+ReportService --> IBookingRepository : uses
+ReportService --> IRoomRepository : uses
+
+ICustomerRepository ..> Customer : manages
+IRoomRepository ..> Room : manages
+IBookingRepository ..> Booking : manages
+IBookingRepository ..> BookingDetail : returns
+IUserRepository ..> User : manages
+
+note bottom of BookingService
+  Validates date overlap
+  before InsertBooking
+end note
+
+@enduml

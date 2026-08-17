@@ -1,0 +1,28 @@
+# Visual Studio user and workspace files
+.vs/
+.cursor/
+*.user
+*.suo
+
+# Build output and test results
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+# Local databases and copied database artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+# Local secrets (commit App.config.example instead)
+HotelReservationSystem/App.config
+*.exe.config
+
+# NuGet restore output
+packages/
+
+# Local coursework reports may contain author details and document metadata.
+# Keep public project documentation under Docs/ instead.
+Report*.docx
